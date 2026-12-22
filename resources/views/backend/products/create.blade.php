@@ -133,6 +133,7 @@ Product Create
                         <div class="form-group">
                             <label for="productSpecifications">Salient Features</label>
                             <textarea name="productSpecifications" id="productSpecifications"></textarea>
+                            @include('backend.products.salient-preview')
                         </div>
                     </div>
                 </div>
@@ -149,6 +150,7 @@ Product Create
 
 @section('javaScript')
 <script src="{{ asset('backend/js/product-salient-paste.js') }}"></script>
+<script src="{{ asset('backend/js/product-salient-preview.js') }}"></script>
 <script type="text/javascript">
     $(document).ready(function() {
         $('.select2').select2();
@@ -166,8 +168,12 @@ Product Create
         $('#productSpecifications').summernote({
             height: 200,
             placeholder: 'Salient Features',
-            callbacks: { onPaste: handleSalientFeaturesPaste }
+            callbacks: {
+                onPaste: handleSalientFeaturesPaste,
+                onChange: updateSalientFeaturesPreview
+            }
         });
+        initSalientFeaturesPreview();
     });
     
     function checkFileSize(input) {
