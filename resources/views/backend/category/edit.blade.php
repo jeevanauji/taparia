@@ -11,7 +11,7 @@
             <div class="col-md-12">
                 <div class="form-group">
                     <label for="category_name">Category Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="category_name" name="name" value="{{ $category->name }}" placeholder="Enter category name" pattern="[A-Za-z\s]+" title="Category name should only contain alphabetic characters and spaces." required="" />
+                    <input type="text" class="form-control" id="category_name" name="name" value="{{ $category->name }}" placeholder="Enter category name" pattern="[A-Za-z\s/]+" title="Category name should contain letters, spaces, or /." required="" />
                 </div>
             </div>
             <div class="col-md-12">

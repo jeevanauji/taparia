@@ -61,6 +61,35 @@
         outline-offset: 2px;
     }
 
+    .catalog-inactive-badge {
+        display: inline-block;
+        margin-left: .4rem;
+        padding: .2rem .45rem;
+        border: 1px solid #dc3545;
+        border-radius: .2rem;
+        background: #dc3545;
+        color: #fff;
+        font-size: .7rem;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        vertical-align: middle;
+    }
+
+    .catalog-active-badge {
+        display: inline-block;
+        padding: .2rem .45rem;
+        border: 1px solid #28a745;
+        border-radius: .2rem;
+        background: #28a745;
+        color: #fff;
+        font-size: .7rem;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        vertical-align: middle;
+    }
+
     /* Center the alert on the screen */
     .alert-container {
         position: fixed;

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use App\Support\CatalogSlug;
 
 class Products extends Model
 {
@@ -32,9 +33,9 @@ class Products extends Model
     {
         $subCategory = $this->subCategory;
         $category = $subCategory?->category ?? $this->category;
-        $categorySlug = $category ? Str::slug($category->name) : null;
-        $subCategorySlug = $subCategory ? Str::slug($subCategory->name) : null;
-        $productSlug = Str::slug(str_replace('.', '-dot-', $this->productName));
+        $categorySlug = $category ? CatalogSlug::make($category->name) : null;
+        $subCategorySlug = $subCategory ? CatalogSlug::make($subCategory->name) : null;
+        $productSlug = CatalogSlug::make(str_replace('.', '-dot-', $this->productName));
 
         if ($categorySlug && $subCategorySlug) {
             return $categorySlug . '/' . $subCategorySlug . '/' . $productSlug;

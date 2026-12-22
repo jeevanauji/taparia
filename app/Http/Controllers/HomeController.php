@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\SubCategory; 
 use App\Models\ChildSubCategory; 
 use App\Models\Products;
+use App\Support\CatalogSlug;
 use App\Models\ProductImages;
 use App\Mail\DistributorEmail;
 use App\Models\ReportsAndDownloads;
@@ -64,7 +65,8 @@ public function products(Request $request)
        =============================== */
     if ($request->ajax()) {
 
-        $search = strtolower(trim($request->q));
+        $rawSearch = trim((string) $request->q);
+        $search = strtolower($rawSearch);
 
         if ($search === '') {
             return response()->json([]);
@@ -75,54 +77,32 @@ public function products(Request $request)
             return response()->json([]);
         }
 
-        $results = collect();
+        $suggestions = collect();
+        foreach ([
+            [Category::class, 'Category', 'name', []],
+            [SubCategory::class, 'Sub Category', 'name', ['category']],
+            [ChildSubCategory::class, 'Child Sub Category', 'name', []],
+            [Products::class, 'Product', 'productName', ['category', 'subCategory.category']],
+        ] as [$model, $type, $column, $relations]) {
+            // Fetch literal matches first. A normalized limit alone can hide a
+            // name containing / behind older names containing spaces.
+            $literal = $model::with($relations)->where('isDeleted', 0)
+                ->where($column, 'LIKE', '%' . $rawSearch . '%')->limit(10)->get();
+            $normalized = $model::with($relations)->where('isDeleted', 0)
+                ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(REPLACE(' . $column . ', " ", ""), "-", ""), "&", ""), "/", "")) LIKE ?', ["%{$search}%"])
+                ->limit(5)->get();
+            foreach ($literal->concat($normalized)->unique('id') as $item) {
+                $suggestions->push([
+                    'type' => $type,
+                    'label' => $item->{$column},
+                    'url' => url($item->public_url),
+                    'exact' => stripos($item->{$column}, $rawSearch) !== false,
+                ]);
+            }
+        }
 
-        /* ---------- CATEGORY ---------- */
-        $categories = Category::where('isDeleted', 0)
-            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(name, " ", ""), "-", ""), "&", "")) LIKE ?', ["%{$search}%"])
-            ->limit(5)
-            ->get()
-            ->map(function ($cat) {
-                return [
-                    'type'  => 'Category',
-                    'label' => $cat->name,
-                    'url'   => url($cat->public_url)
-                ];
-            });
-
-        /* ---------- SUB CATEGORY ---------- */
-        $subCategories = SubCategory::with('category')->where('isDeleted', 0)
-            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(name, " ", ""), "-", ""), "&", "")) LIKE ?', ["%{$search}%"])
-            ->limit(5)
-            ->get()
-            ->map(function ($sub) {
-                return [
-                    'type'  => 'Sub Category',
-                    'label' => $sub->name,
-                    'url'   => url($sub->public_url)
-                ];
-            });
-
-        /* ---------- PRODUCT ---------- */
-        $products = Products::with(['category', 'subCategory.category'])->where('isDeleted', 0)
-            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(productName, " ", ""), "-", ""), "&", "")) LIKE ?', ["%{$search}%"])
-            ->limit(5)
-            ->get()
-            ->map(function ($product) {
-                return [
-                    'type'  => 'Product',
-                    'label' => $product->productName,
-                    'url'   => url($product->public_url)
-                ];
-            });
-
-        return response()->json(
-            $results
-                ->merge($categories)
-                ->merge($subCategories)
-                ->merge($products)
-                ->values()
-        );
+        return response()->json($suggestions->sortByDesc('exact')->take(10)->values()
+            ->map(fn ($item) => collect($item)->except('exact')->all()));
     }
 
     /* ===============================
@@ -136,7 +116,7 @@ public function products(Request $request)
 
         // CATEGORY (PRIORITY 1)
         $cat = Category::where('isDeleted', 0)
-            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(name, " ", ""), "-", ""), "&", "")) LIKE ?', ["%{$search}%"])
+            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(REPLACE(name, " ", ""), "-", ""), "&", ""), "/", "")) LIKE ?', ["%{$search}%"])
             ->first();
 
         if ($cat) {
@@ -145,7 +125,7 @@ public function products(Request $request)
 
         // SUB CATEGORY (PRIORITY 2)
         $sub = SubCategory::with('category')->where('isDeleted', 0)
-            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(name, " ", ""), "-", ""), "&", "")) LIKE ?', ["%{$search}%"])
+            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(REPLACE(name, " ", ""), "-", ""), "&", ""), "/", "")) LIKE ?', ["%{$search}%"])
             ->first();
 
         if ($sub) {
@@ -154,7 +134,7 @@ public function products(Request $request)
 
         // PRODUCT (PRIORITY 3)
         $product = Products::with(['category', 'subCategory.category'])->where('isDeleted', 0)
-            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(productName, " ", ""), "-", ""), "&", "")) LIKE ?', ["%{$search}%"])
+            ->whereRaw('LOWER(REPLACE(REPLACE(REPLACE(REPLACE(productName, " ", ""), "-", ""), "&", ""), "/", "")) LIKE ?', ["%{$search}%"])
             ->first();
 
         if ($product) {
@@ -214,7 +194,7 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
     $totalCategories = $categories->count();
     
     $categoryId = $categories->first(
-        fn ($category) => \Illuminate\Support\Str::slug($category->name) === $categoryName
+        fn ($category) => CatalogSlug::make($category->name) === $categoryName
     );
 
     if ($categoryId) {
@@ -269,7 +249,7 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
     public function subCategory($subCategoryName)
     {
         $subCategoryData = SubCategory::where('isDeleted', 0)->get()->first(
-            fn ($subCategory) => \Illuminate\Support\Str::slug($subCategory->name) === $subCategoryName
+            fn ($subCategory) => CatalogSlug::make($subCategory->name) === $subCategoryName
         );
 
         if (!$subCategoryData) {
@@ -286,7 +266,7 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
     public function nestedSubCategory($categorySlug, $subCategorySlug)
     {
         $category = Category::where('isDeleted', 0)->get()->first(
-            fn ($item) => \Illuminate\Support\Str::slug($item->name) === $categorySlug
+            fn ($item) => CatalogSlug::make($item->name) === $categorySlug
         );
 
         if (!$category) {
@@ -294,7 +274,7 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
         }
 
         $subCategory = SubCategory::where('categoryId', $category->id)->where('isDeleted', 0)->get()->first(
-            fn ($item) => \Illuminate\Support\Str::slug($item->name) === $subCategorySlug
+            fn ($item) => CatalogSlug::make($item->name) === $subCategorySlug
         );
 
         return $subCategory
@@ -390,7 +370,7 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
         $totalCategories = $categories->count();
 
         $childSubCategoryData = $childSubCategories->first(
-            fn ($childSubCategory) => \Illuminate\Support\Str::slug($childSubCategory->name) === $childSubCategoryName
+            fn ($childSubCategory) => CatalogSlug::make($childSubCategory->name) === $childSubCategoryName
         );
         if ($childSubCategoryData) {
             $productsByChildSubCategory = Products::with(['category', 'subCategory.category'])
@@ -412,9 +392,9 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
         // remain distinct. Fall back to the older plain slug format for existing links.
         $activeProducts = Products::with(['category', 'subCategory.category'])->where('isDeleted', 0)->get();
         $productInfo = $activeProducts->first(fn ($product) =>
-            \Illuminate\Support\Str::slug(str_replace('.', '-dot-', $product->productName)) === $productName
+            CatalogSlug::make(str_replace('.', '-dot-', $product->productName)) === $productName
         ) ?? $activeProducts->first(fn ($product) =>
-            \Illuminate\Support\Str::slug($product->productName) === $productName
+            CatalogSlug::make($product->productName) === $productName
         );
         if (!$productInfo) {
             return redirect('products');
@@ -439,9 +419,9 @@ $products = app(\App\Services\CatalogOrderService::class)->sortProducts(
 
                 return $parentCategory
                     && $product->subCategory
-                    && \Illuminate\Support\Str::slug($parentCategory->name) === $categorySlug
-                    && \Illuminate\Support\Str::slug($product->subCategory->name) === $subCategorySlug
-                    && \Illuminate\Support\Str::slug(str_replace('.', '-dot-', $product->productName)) === $productSlug;
+                    && CatalogSlug::make($parentCategory->name) === $categorySlug
+                    && CatalogSlug::make($product->subCategory->name) === $subCategorySlug
+                    && CatalogSlug::make(str_replace('.', '-dot-', $product->productName)) === $productSlug;
             });
 
         return $productInfo ? $this->renderProductDetails($productInfo) : redirect('products');
@@ -633,7 +613,7 @@ public function ajaxSearch(Request $request)
     $formatted = $products->map(function ($item) {
         return [
             'name' => $item->productName,
-            'slug' => \Illuminate\Support\Str::slug(str_replace('.', '-dot-', $item->productName)),
+            'slug' => CatalogSlug::make(str_replace('.', '-dot-', $item->productName)),
             'image' => $item->productImage,
             'url' => url($item->public_url)
         ];

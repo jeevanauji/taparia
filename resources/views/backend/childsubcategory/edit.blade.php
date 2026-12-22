@@ -33,7 +33,7 @@
             <div class="col-md-12">
                 <div class="form-group">
                     <label for="childSubCategoryName">Child Sub Category Name</label>
-                    <input type="text" name="childSubCategoryName" value="{{ $childSubCategory->name }}" id="childSubCategoryName" class="form-control" placeholder="Enter Child Sub Category Name" pattern="[A-Za-z\s]+" title="Child sub category name should only contain alphabetic characters and spaces.">
+                    <input type="text" name="childSubCategoryName" value="{{ $childSubCategory->name }}" id="childSubCategoryName" class="form-control" placeholder="Enter Child Sub Category Name" pattern="[A-Za-z\s/]+" title="Child subcategory name should contain letters, spaces, or /." required>
                 </div>
             </div>
             <div class="col-md-12">

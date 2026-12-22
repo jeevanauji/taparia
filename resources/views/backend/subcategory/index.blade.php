@@ -56,7 +56,7 @@ Sub Categories
                     <div class="col-md-4">
                         <div class="form-group">
                             <label for="subcategoryName">Sub Category Name</label>
-                            <input type="text" class="form-control" id="subcategoryName" name="name" placeholder="Enter Sub Category Name" pattern="[A-Za-z\s]+" title="Subcategory name should only contain alphabetic characters and spaces." required>
+                            <input type="text" class="form-control" id="subcategoryName" name="name" placeholder="Enter Sub Category Name" pattern="[A-Za-z\s/]+" title="Subcategory name should contain letters, spaces, or /." required>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -81,6 +81,14 @@ Sub Categories
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">Sub Category Report</h3>
+            <div class="card-tools">
+                <label class="mb-0 mr-2" for="catalogStatusFilter">Status</label>
+                <select id="catalogStatusFilter" class="form-control form-control-sm d-inline-block" style="width:auto;">
+                    <option value="active" selected>Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="all">All</option>
+                </select>
+            </div>
         </div>
         <!-- /.card-header -->
         <div class="card-body ">
@@ -92,21 +100,28 @@ Sub Categories
                         <th>Sub Category</th>
                         <th>Image</th>
                         <th>Created At</th>
+                        <th class="catalog-status-column">Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($subCategories as $subcategory)
-                    <tr>
+                    <tr data-catalog-status="{{ (int) $subcategory->isDeleted === 0 ? 'active' : 'inactive' }}">
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $subcategory->category ? $subcategory->category->name : 'No Category Found' }}</td>
-                        <td>{{ $subcategory->name }}</td>
+                        <td>
+                            <a href="{{ (int) $subcategory->isDeleted === 0 ? url($subcategory->public_url) : route('subcategory.edit', $subcategory->id) }}" target="_blank" rel="noopener">
+                                {{ $subcategory->name }}
+                            </a>
+                            @if((int) $subcategory->isDeleted !== 0)<span class="catalog-inactive-badge">Inactive</span>@endif
+                        </td>
                         <td>
                             @if($subcategory->subCategoryImage)
                             <img src="{{ url($subcategory->subCategoryImage) }}" style="width: 100px;" />
                             @endif
                         </td>
                       <td>{{ optional($subcategory->created_at)->format('Y/m/d') }}</td>
+                        <td>{!! (int) $subcategory->isDeleted === 0 ? '<span class="catalog-active-badge">Active</span>' : '<span class="catalog-inactive-badge">Inactive</span>' !!}</td>
 
                         <td>
                             <!-- Edit Button -->
@@ -144,12 +159,32 @@ Sub Categories
 @section('javaScript')
 <script type="text/javascript">
     $(function () {
-        $("#example1").DataTable({
+        const catalogTable = $("#example1").DataTable({
             "responsive": true, "lengthChange": true, "autoWidth": false,
             //"buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        });
+        catalogTable.buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        let catalogSearchQuery = '';
+        const normalizeCatalogSearch = value => String(value || '').toLowerCase().replace(/[\s\/\-&]/g, '');
+        $.fn.dataTable.ext.search.push(function(settings, data) {
+            if (settings.nTable.id !== 'example1') return true;
+            const query = catalogSearchQuery;
+            return !query || [data[1], data[2]].some(cell => normalizeCatalogSearch(cell).includes(query));
+        });
     
         $('.select2').select2();
+        $('#catalogStatusFilter').on('change', function() {
+            const value = this.value;
+            const statusColumn = $('#example1 thead th.catalog-status-column').index();
+            catalogTable.column(statusColumn).search(value === 'all' ? '' : '^' + value + '$', true, false).draw();
+        }).trigger('change');
+        $('#example1_filter input').off('keyup.DT search.DT input.DT paste.DT cut.DT mouseup').on('input.catalogSearch search.catalogSearch', function() {
+            const searching = $.trim(this.value) !== '';
+            const statusColumn = $('#example1 thead th.catalog-status-column').index();
+            catalogSearchQuery = normalizeCatalogSearch(this.value);
+            $('#catalogStatusFilter').val(searching ? 'all' : 'active');
+            catalogTable.column(statusColumn).search(searching ? '' : '^active$', true, false).draw();
+        });
     });
     
     const subCategoryEdit = (subCategoryId) => {

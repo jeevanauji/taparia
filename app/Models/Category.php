@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Support\Str;
+use App\Support\CatalogSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,7 +32,7 @@ return $this->hasMany(SubCategory::class, 'categoryId')->where('isDeleted', 0);
 
     public function getPublicUrlAttribute(): string
     {
-        return Str::slug($this->name);
+        return CatalogSlug::make($this->name);
     }
 
 }

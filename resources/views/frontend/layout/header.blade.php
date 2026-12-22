@@ -1895,7 +1895,7 @@
     <li>
         @if($category->subCategories && $category->subCategories->count())
         <div class="dropdown-item category-toggle-mobile"
-            data-category="{{ \Illuminate\Support\Str::slug($category->name) }}">
+            data-category="{{ \App\Support\CatalogSlug::make($category->name) }}">
             <!-- Add clickable link for category -->
             <a href="{{ url($category->public_url) }}" 
                class="mobile-category-link">
@@ -1903,11 +1903,11 @@
             </a>
             <i class="fas fa-chevron-down category-toggle-icon-mobile"></i>
         </div>
-        <ul class="mobile-subcategory-list" id="{{ \Illuminate\Support\Str::slug($category->name) }}-sub">
+        <ul class="mobile-subcategory-list" id="{{ \App\Support\CatalogSlug::make($category->name) }}-sub">
             @foreach($category->subCategories as $subCategory)
             <li>
                 @if($subCategory->products && $subCategory->products->count())
-                <div class="subcategory-toggle-mobile" data-subcategory="{{ \Illuminate\Support\Str::slug($subCategory->name) }}">
+                <div class="subcategory-toggle-mobile" data-subcategory="{{ \App\Support\CatalogSlug::make($subCategory->name) }}">
                     <!-- Add clickable link for subcategory -->
                     <a href="{{ url($subCategory->public_url) }}"
                        class="mobile-subcategory-link">
@@ -1915,7 +1915,7 @@
                     </a>
                     <i class="fas fa-chevron-down subcategory-toggle-icon-mobile"></i>
                 </div>
-                <ul class="mobile-products-list"  id="{{ \Illuminate\Support\Str::slug($subCategory->name) }}-products">
+                <ul class="mobile-products-list"  id="{{ \App\Support\CatalogSlug::make($subCategory->name) }}-products">
                     @foreach($subCategory->products as $product)
                     <li>
                         <!-- Product link for mobile -->

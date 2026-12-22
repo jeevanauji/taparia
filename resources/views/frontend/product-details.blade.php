@@ -677,7 +677,7 @@
             @if ($productInfo->categoryId)
                 <li style="margin: 0 10px; color: #74BCC6; font-size: 20px; font-weight: bold;">›</li>
                 <li class="breadcrumb-item" style="display: flex; align-items: center;">
-                    <a href="{{ url('category/' . Str::slug($productInfo->category->name)) }}"
+                    <a href="{{ url($productInfo->category->public_url) }}"
                         style="color: #74BCC6; font-weight: 600; font-size: 18px; text-decoration: none; padding: 8px 15px; border-radius: 8px; transition: all 0.3s ease; background: rgba(116, 188, 198, 0.1); border: 1px solid transparent; display: flex; align-items: center;">
                         <svg style="width: 18px; height: 18px; margin-right: 8px; fill: currentColor;" viewBox="0 0 24 24">
                             <path
@@ -691,7 +691,7 @@
             @if ($productInfo->subCategoryId)
                 <li style="margin: 0 10px; color: #74BCC6; font-size: 20px; font-weight: bold;">›</li>
                 <li class="breadcrumb-item" style="display: flex; align-items: center;">
-                    <a href="{{ url('sub-category/' . Str::slug($productInfo->subCategory->name)) }}"
+                    <a href="{{ url($productInfo->subCategory->public_url) }}"
                         style="color: #74BCC6; font-weight: 600; font-size: 18px; text-decoration: none; padding: 8px 15px; border-radius: 8px; transition: all 0.3s ease; background: rgba(116, 188, 198, 0.1); border: 1px solid transparent; display: flex; align-items: center;">
                         <svg style="width: 18px; height: 18px; margin-right: 8px; fill: currentColor;" viewBox="0 0 24 24">
                             <path

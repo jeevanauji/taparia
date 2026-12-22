@@ -2818,7 +2818,7 @@
             <li class="separator">›</li>
 
             <li class="breadcrumb-item active">
-                <a href="{{ url('child-sub-category/' . Str::slug($titleName)) }}">
+                <a href="{{ url($childSubCategoryData->public_url) }}">
                     <svg viewBox="0 0 24 24">
                         <path d="M22.7 19.3l-4.2-4.2c1.1-2.1.7-4.7-1.1-6.4-1.8-1.8-4.5-2.2-6.6-1l2.2 2.2-2.1 2.1-2.2-2.2c-1.2 2.1-.8 4.8 1 6.6 1.7 1.7 4.3 2.2 6.4 1.1l4.2 4.2c .4 .4 1 .4 1.4 0l .9-.9c .4-.4 .4-1 0-1.4z" />
                     </svg>

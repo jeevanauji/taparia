@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use App\Support\CatalogSlug;
 
 class SubCategory extends Model
 {
@@ -35,7 +36,7 @@ class SubCategory extends Model
 
     public function getPublicUrlAttribute(): string
     {
-        $categorySlug = $this->category ? Str::slug($this->category->name) : '';
-        return trim($categorySlug . '/' . Str::slug($this->name), '/');
+        $categorySlug = $this->category ? CatalogSlug::make($this->category->name) : '';
+        return trim($categorySlug . '/' . CatalogSlug::make($this->name), '/');
     }
 }
