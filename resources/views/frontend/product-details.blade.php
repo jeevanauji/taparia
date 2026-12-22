@@ -53,6 +53,44 @@
             max-width: 100%;
         }
 
+        /* Keep pasted Salient Features content inside its column. */
+        .salient-features {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .salient-features .product-table-scroll {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .salient-features .product-table-scroll > table {
+            max-width: none;
+        }
+
+        .salient-features :is(div, p, ul, ol, li, blockquote, span) {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+        }
+
+        .salient-features pre {
+            max-width: 100% !important;
+            white-space: pre-wrap !important;
+            overflow-wrap: anywhere;
+        }
+
+        .salient-features img,
+        .salient-features video,
+        .salient-features iframe {
+            max-width: 100% !important;
+            height: auto;
+        }
+
         /* Simple Image Zoom Styles */
         .image-zoom-container {
             position: relative;
@@ -1011,7 +1049,7 @@
                     </div>
                 </div>
                 <div class="col-md-6 mt-4 mt-md-0">
-                    <div class="product-description">
+                    <div class="product-description salient-features">
                         <h4>Salient Features</h4>
                         {!! $cleanProductHtml($productInfo->productSpecifications) !!}
                     </div>

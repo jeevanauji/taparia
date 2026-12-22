@@ -189,6 +189,7 @@ Product Edit
 @endsection()
 
 @section('javaScript')
+<script src="{{ asset('backend/js/product-salient-paste.js') }}"></script>
 <script type="text/javascript">
     $(document).ready(function() {
         $('.select2').select2();
@@ -205,7 +206,8 @@ Product Edit
         
         $('#productSpecifications').summernote({
             height: 200,
-            placeholder: 'Salient Features'
+            placeholder: 'Salient Features',
+            callbacks: { onPaste: handleSalientFeaturesPaste }
         });
     });
     
