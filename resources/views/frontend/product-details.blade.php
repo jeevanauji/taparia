@@ -40,7 +40,7 @@
             }
 
             .product-overview table,
-            .product-description table,
+            .product-description:not(.salient-features) table,
             .product-table-scroll table {
                 width: max-content !important;
                 min-width: max-content;
@@ -625,7 +625,7 @@
 }
 
     </style>
-    <link rel="stylesheet" href="{{ asset('frontend/css/salient-features.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('frontend/css/salient-features.css') }}?v=3">
 
     <div class="hero-section" style="position: relative; height: 450px; overflow: hidden;">
         <!-- Banner Image -->

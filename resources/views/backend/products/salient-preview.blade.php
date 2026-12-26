@@ -32,7 +32,7 @@
                                 data-bootstrap-css="{{ asset('frontend/css/bootstrap.min.css') }}"
                                 data-fonts-css="{{ asset('frontend/css/google-fonts.css') }}"
                                 data-style-css="{{ asset('frontend/css/style.css') }}"
-                                data-salient-css="{{ asset('frontend/css/salient-features.css') }}?v=2"></iframe>
+                                data-salient-css="{{ asset('frontend/css/salient-features.css') }}?v=3"></iframe>
                         </div>
                     </div>
                 </div>
